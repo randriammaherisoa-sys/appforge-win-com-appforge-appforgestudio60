@@ -1,0 +1,50 @@
+{
+  "name": "appforge-win-com-appforge-appforgestudio60",
+  "version": "1.0.0",
+  "description": "AppForge Studio 60 pour Windows",
+  "author": "AppForge Studio",
+  "main": "main.js",
+  "scripts": {
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.appforge.appforgestudio60",
+    "productName": "AppForge Studio 60",
+    "publish": null,
+    "directories": {
+      "output": "release_win"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*",
+      "build/icon.ico",
+      "!dist/**",
+      "!release_win/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AppForge Studio 60"
+    }
+  }
+}

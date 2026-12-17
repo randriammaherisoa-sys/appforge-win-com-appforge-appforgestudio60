@@ -1,0 +1,99 @@
+name: Build Windows Installer (.EXE)
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'dist/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: "true"
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Web Bundle if Node/React Project
+        shell: bash
+        run: |
+          if [ -d "app_src" ] && [ -f "app_src/package.json" ]; then
+            HAS_BUILD=$(node -e "const p=require('./app_src/package.json'); console.log(p.scripts && p.scripts.build ? '1' : '0')")
+            if [ "$HAS_BUILD" = "1" ]; then
+              (
+                cd app_src
+                for i in 1 2 3; do npm install --no-audit --no-fund && break || sleep 5; done
+                npm run build -- --base=./ || npm run build
+              )
+              rm -rf www && mkdir -p www
+              if [ -d "app_src/dist" ]; then cp -r app_src/dist/* www/; elif [ -d "app_src/build" ]; then cp -r app_src/build/* www/; fi
+              if [ -f "www/index.html" ]; then sed -i 's|src="/|src="./|g; s|href="/|href="./|g' www/index.html || true; fi
+            else
+              echo "Aucun script build dans package.json -> conservation du dossier www/"
+            fi
+          fi
+      - name: Install Electron & Package Windows Setup.exe
+        shell: bash
+        run: |
+          for i in 1 2 3; do npm install --no-audit --no-fund && break || sleep 5; done
+          npx electron-builder --win nsis --x64 --publish never || npx electron-builder --win nsis --x64 --publish never --config.win.signAndEditExecutable=false
+          mkdir -p raw_win_out
+          FOUND_EXE=$(find release_win -maxdepth 1 -type f -name "*.exe" | head -n 1)
+          if [ -z "$FOUND_EXE" ]; then echo "Aucun fichier .exe généré"; exit 1; fi
+          cp "$FOUND_EXE" "raw_win_out/appforge-win-com-appforge-appforgestudio60-Setup.exe"
+      - name: Sign Windows .EXE with Authenticode Certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=AppForge Studio 60, O=AppForge Studio" -CertStoreLocation "Cert:\CurrentUser\My"
+          Set-AuthenticodeSignature -FilePath "raw_win_out\appforge-win-com-appforge-appforgestudio60-Setup.exe" -Certificate $cert | Out-Null
+      - name: Package Big Data Multi-Part Volumes (100 Go+ Ready)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "release_out" | Out-Null
+          $srcPath = "raw_win_out\appforge-win-com-appforge-appforgestudio60-Setup.exe"
+          $fileInfo = Get-Item $srcPath
+          $sizeBytes = $fileInfo.Length
+          $chunkSize = 1900000000
+          if ($sizeBytes -le $chunkSize) {
+            Copy-Item $srcPath "release_out\appforge-win-com-appforge-appforgestudio60-Setup.exe" -Force
+            $manifest = @{ bigDataMultiPart = $false; totalBytes = $sizeBytes; fileName = "appforge-win-com-appforge-appforgestudio60-Setup.exe"; parts = @("appforge-win-com-appforge-appforgestudio60-Setup.exe") } | ConvertTo-Json -Compress
+            Set-Content -Path "release_out\release-manifest.json" -Value $manifest -Encoding UTF8
+          } else {
+            $stream = [System.IO.File]::OpenRead($srcPath)
+            $buffer = New-Object byte[] 8388608
+            $partIdx = 1
+            $partsList = @()
+            while ($stream.Position -lt $stream.Length) {
+              $partName = "appforge-win-com-appforge-appforgestudio60-Setup.exe.part" + $partIdx.ToString("000")
+              $partPath = Join-Path "release_out" $partName
+              $outStream = [System.IO.File]::Create($partPath)
+              $written = 0
+              while ($written -lt $chunkSize -and ($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                $outStream.Write($buffer, 0, $read)
+                $written += $read
+              }
+              $outStream.Close()
+              $partsList += $partName
+              $partIdx++
+            }
+            $stream.Close()
+            $manifest = @{ bigDataMultiPart = $true; totalBytes = $sizeBytes; fileName = "appforge-win-com-appforge-appforgestudio60-Setup.exe"; parts = $partsList } | ConvertTo-Json -Compress
+            Set-Content -Path "release_out\release-manifest.json" -Value $manifest -Encoding UTF8
+            Set-Content -Path "release_out\Assembler-BigData.bat" -Value "@echo off`r`ncopy /b appforge-win-com-appforge-appforgestudio60-Setup.exe.part* appforge-win-com-appforge-appforgestudio60-Setup.exe`r`necho Assemblage termine : appforge-win-com-appforge-appforgestudio60-Setup.exe`r`npause" -Encoding ASCII
+          }
+      - name: Publish Windows Big Data Release (100 Go+ Ready)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: "Windows Installer (1.0.0)"
+          files: release_out/*
+      - name: Upload Windows .EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: appforge-win-com-appforge-appforgestudio60-exe
+          path: release_out/*
