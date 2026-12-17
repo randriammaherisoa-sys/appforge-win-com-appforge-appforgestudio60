@@ -993,7 +993,7 @@
                     <!-- Onglet 1 : Importation Multi-Formats & Détection Universelle ZIP -->
                     <div id="source-upload-panel" class="space-y-5">
                         <div id="dropzone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-[#3DDC84] rounded-2xl p-6 sm:p-8 text-center transition cursor-pointer bg-slate-50/80 dark:bg-[#090f1e] group">
-                            <input type="file" id="file-input" class="hidden" accept=".html,.htm,.zip,.py,.dart,.jsx,.tsx,.pdf,.md,.txt,.json" onchange="handleFileUpload(event)">
+                            <input type="file" id="file-input" class="hidden" accept=".html,.htm,.zip,.py,.dart,.jsx,.tsx,.pdf,.md,.txt,.json,.apk" onchange="handleFileUpload(event)">
                             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 group-hover:scale-105 transition mx-auto flex items-center justify-center mb-3 text-emerald-600 dark:text-[#3DDC84]">
                                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
                             </div>
@@ -2425,7 +2425,7 @@
                 <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-[#3DDC84]">1. Présentation & Architecture Générale</div>
                     <p>
-                        <strong class="text-slate-900 dark:text-white">AppForge Studio</strong> est une plateforme tout-en-un, <strong>100 % côté client (Zero-Backend)</strong> et conçue en <strong>Mobile-First</strong>, permettant de concevoir, prévisualiser sur matériel simulé et compiler de véritables applications installables pour <strong>Android</strong>, <strong>Windows Desktop</strong> et le <strong>Web</strong> sans aucun environnement de développement complexe à installer.
+                        <strong class="text-slate-900 dark:text-white">AppForge Studio</strong> est une plateforme tout-en-un, conçue en <strong>Mobile-First</strong> avec un <strong>proxy backend sécurisé Node.js/Render (<code class="font-mono">/api/sql</code>)</strong>, permettant de concevoir, prévisualiser sur matériel simulé et compiler de véritables applications installables pour <strong>Android</strong>, <strong>Windows Desktop</strong> et le <strong>Web</strong> sans aucun environnement de développement complexe à installer.
                     </p>
                     <p>
                         L'interface s'adapte à tous les profils grâce à deux modes : le <strong>Mode Novice</strong> (parcours guidé en 4 étapes : <em>Format → Contenu → Style → Export</em>) et le <strong>Mode Expert</strong> (contrôle granulaire du SDK Android 24→35, Keystore <code class="text-indigo-500 dark:text-indigo-300">.JKS</code>, Minification R8/ProGuard, Deep Links, mise à jour OTA SHA-256 et inspecteur <code class="text-emerald-600 dark:text-[#3DDC84]">AndroidManifest.xml</code> / <code class="text-emerald-600 dark:text-[#3DDC84]">build.gradle</code>).
@@ -2445,7 +2445,7 @@
                         </div>
                         <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25">
                             <div class="font-extrabold text-slate-900 dark:text-white">Logiciel Windows (.EXE)</div>
-                            <p class="text-[11px] text-slate-600 dark:text-slate-300/85 mt-0.5">Installateur PC 64-bit (Electron NSIS, PyInstaller ou Flutter Desktop) avec icône .ICO, signature Authenticode et pack .ZIP.</p>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300/85 mt-0.5">Installateur PC 64-bit (Electron NSIS, PyInstaller ou Flutter Desktop) avec icône .ICO, signature Authenticode, pack .ZIP et conversion d'<strong>.APK → .EXE</strong>.</p>
                         </div>
                         <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25">
                             <div class="font-extrabold text-slate-900 dark:text-white">Web Autonome (.HTML / WebGL)</div>
@@ -2467,6 +2467,7 @@
                         <div class="font-extrabold text-slate-900 dark:text-white">3. Sources & Frameworks Reconnus</div>
                         <ul class="space-y-1 text-[11px] text-slate-600 dark:text-slate-300/90 list-disc pl-4">
                             <li><strong>Web & JS :</strong> Fichiers <code class="font-mono">.html</code>, archives <code class="font-mono">.zip</code> multi-fichiers, projets Node/React/Vite (<code class="font-mono">package.json</code>) et composants <code class="font-mono">.jsx/.tsx</code>.</li>
+                            <li><strong>Conversion .APK → Windows .EXE :</strong> Détection automatique des <strong>APK hybrides</strong> (extraction <code class="font-mono">assets/public</code> / <code class="font-mono">www</code> + icône HD) et génération de <strong>lanceur Windows WSA / Émulateur</strong> pour les APK natifs (Kotlin/Java).</li>
                             <li><strong>Python (.py) :</strong> Aperçu temps réel via PyScript WebAssembly et compilation Windows <code class="font-mono">.exe</code> via PyInstaller (<code class="font-mono">--windowed</code> auto).</li>
                             <li><strong>Mobile & Jeux (.zip) :</strong> Détection automatique des projets <strong>Flutter</strong> (<code class="font-mono">pubspec.yaml</code>), <strong>Godot Engine</strong> (<code class="font-mono">project.godot</code>) et <strong>Unity WebGL</strong>.</li>
                             <li><strong>Documents & No-Code :</strong> Liseuse <code class="font-mono">.pdf</code> 100% hors-ligne, E-Book <code class="font-mono">.md</code>/<code class="font-mono">.txt</code>, catalogue <code class="font-mono">.json</code>, convertisseur <strong>Web2App (URL)</strong> et <strong>Modèles Intelligents Text-to-App</strong>.</li>
@@ -2476,8 +2477,8 @@
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-1.5">
                         <div class="font-extrabold text-slate-900 dark:text-white">4. Émulation, Big Data 100 Go+, Neon DB & Sécurité</div>
                         <ul class="space-y-1 text-[11px] text-slate-600 dark:text-slate-300/90 list-disc pl-4">
-                            <li><strong>Moteur Cloud Build Big Data 100 Go+ :</strong> Commits atomiques Git Tree, cache persistant Gradle/npm/pip/Flutter et découpage multi-volumes GitHub Releases avec streaming HTTP en direct.</li>
-                            <li><strong>Pont Natif <code class="font-mono">window.AppForge</code> :</strong> Plugins Capacitor natifs câblés (Haptics, Share, Filesystem, Geolocation, LocalNotifications) + base de données <strong>Neon Serverless PostgreSQL</strong> (4 tables & mini-ORM).</li>
+                            <li><strong>Moteur Cloud Build Node 24 & Big Data 100 Go+ :</strong> GitHub Actions (<code class="font-mono">FORCE_JAVASCRIPT_ACTIONS_TO_NODE24</code>), détection intelligente du script <code class="font-mono">build</code>, commits atomiques Git Tree et téléchargement direct <code class="font-mono">browser_download_url</code> / streaming multi-volumes.</li>
+                            <li><strong>Pont Natif <code class="font-mono">window.AppForge</code> & Neon Proxy :</strong> Plugins Capacitor natifs câblés (Haptics, Share, Filesystem, Geolocation, LocalNotifications) + base de données <strong>Neon Serverless PostgreSQL</strong> synchronisée via proxy <code class="font-mono">/api/sql</code> sans erreur CORS.</li>
                             <li><strong>Corbeille de Récupération (15 jours) :</strong> Conservation automatique des projets supprimés pendant 15 jours avec restauration en 1 clic et synchronisation Cloud.</li>
                             <li><strong>Coffre-Fort AES-256-GCM Hors-Ligne :</strong> Chiffrement WebCrypto PBKDF2 310 000 itérations par Code PIN 6 chiffres, 2 questions de sécurité, Code PUK 8 chiffres et biométrie WebAuthn locale.</li>
                         </ul>
@@ -5023,15 +5024,31 @@ print("\\nAnalyse mathématique terminée avec succès !")`, 'PyLab Analytics Pr
 
         function exportAllProjectsBackup() {
             persistCurrentProjectChanges();
+            // 1. Capture intégrale de localStorage (projets, préférences, corbeille, thème, personnalisations, etc.)
+            const allLocalStorage = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                allLocalStorage[key] = localStorage.getItem(key);
+            }
+            // 2. Capture intégrale de sessionStorage (états de session temporaires)
+            const allSessionStorage = {};
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                allSessionStorage[key] = sessionStorage.getItem(key);
+            }
             const backupPayload = {
                 app: 'AppForge Studio',
+                version: '6.0',
                 exportedAt: new Date().toISOString(),
-                preferences: appPrefs,
-                projects: projects
+                preferences: typeof appPrefs !== 'undefined' ? appPrefs : null,
+                projects: Array.isArray(projects) ? projects : [],
+                trash: typeof trashedProjects !== 'undefined' ? trashedProjects : null,
+                localStorage: allLocalStorage,
+                sessionStorage: allSessionStorage
             };
             const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
-            triggerBlobDownload(blob, `appforge-backup-${new Date().toISOString().slice(0, 10)}.json`);
-            showToast('Sauvegarde complète exportée en JSON !');
+            triggerBlobDownload(blob, `appforge-backup-integral-${new Date().toISOString().slice(0, 10)}.json`);
+            showToast('Sauvegarde intégrale (projets + corbeille + préférences + personnalisations) exportée !');
         }
 
         function importAllProjectsBackup(event) {
@@ -5041,19 +5058,46 @@ print("\\nAnalyse mathématique terminée avec succès !")`, 'PyLab Analytics Pr
             reader.onload = function (e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
+                    // 1. Restauration intégrale de localStorage (inclut corbeille, thème, masques, etc.)
+                    if (parsed && parsed.localStorage && typeof parsed.localStorage === 'object') {
+                        Object.keys(parsed.localStorage).forEach(k => {
+                            if (typeof parsed.localStorage[k] === 'string') {
+                                localStorage.setItem(k, parsed.localStorage[k]);
+                            }
+                        });
+                    }
+                    // 2. Restauration intégrale de sessionStorage
+                    if (parsed && parsed.sessionStorage && typeof parsed.sessionStorage === 'object') {
+                        Object.keys(parsed.sessionStorage).forEach(k => {
+                            if (typeof parsed.sessionStorage[k] === 'string') {
+                                sessionStorage.setItem(k, parsed.sessionStorage[k]);
+                            }
+                        });
+                    }
+                    // 3. Restauration explicite de la corbeille si présente
+                    if (parsed && Array.isArray(parsed.trash) && typeof trashedProjects !== 'undefined') {
+                        trashedProjects = parsed.trash;
+                        if (typeof renderTrashList === 'function') renderTrashList();
+                    }
+                    // 4. Fusion intelligente des projets & préférences
                     if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
                         const existingPreserved = projects.filter(x => !parsed.projects.some(np => np.id === x.id));
                         projects = [...parsed.projects, ...existingPreserved];
-                        if (parsed.preferences) {
+                        if (parsed.preferences && typeof DEFAULT_APP_PREFS !== 'undefined') {
                             appPrefs = { ...DEFAULT_APP_PREFS, ...parsed.preferences };
-                            localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(appPrefs));
-                            applyAppPreferencesToStudio();
-                            syncPreferencesModalUI();
+                            if (typeof STORAGE_KEY_PREFS !== 'undefined') {
+                                localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(appPrefs));
+                            }
+                            if (typeof applyAppPreferencesToStudio === 'function') applyAppPreferencesToStudio();
+                            if (typeof syncPreferencesModalUI === 'function') syncPreferencesModalUI();
                         }
-                        saveProjectsToStorage();
-                        renderProjectsList();
-                        scheduleNeonAutoPush();
-                        showToast(`${parsed.projects.length} projet(s) fusionné(s) avec succès !`);
+                        if (typeof saveProjectsToStorage === 'function') saveProjectsToStorage();
+                        if (typeof renderProjectsList === 'function') renderProjectsList();
+                        if (typeof scheduleNeonAutoPush === 'function') scheduleNeonAutoPush();
+                        showToast(`${parsed.projects.length} projet(s), corbeille et toutes les préférences restaurés !`);
+                    } else if (parsed && parsed.localStorage) {
+                        showToast('Sauvegarde intégrale restaurée ! Rechargement...');
+                        setTimeout(() => location.reload(), 900);
                     } else {
                         showToast('Fichier de sauvegarde invalide.');
                     }
@@ -5063,7 +5107,6 @@ print("\\nAnalyse mathématique terminée avec succès !")`, 'PyLab Analytics Pr
             };
             reader.readAsText(file);
         }
-
         function resetAppPreferencesToDefaults() {
             appPrefs = { ...DEFAULT_APP_PREFS };
             try { localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(appPrefs)); } catch (e) {}
@@ -6367,6 +6410,95 @@ print("\\nAnalyse mathématique terminée avec succès !")`, 'PyLab Analytics Pr
         function handleFileUpload(event) {
             const file = event.target.files?.[0];
             if (file) processUploadedFile(file);
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+if (ext === 'apk') {
+    handleApkImportForWindows(file);
+    return;
+}
+        async function handleApkImportForWindows(file) {
+    if (typeof JSZip === 'undefined') {
+        showToast('JSZip non chargé : impossible d’analyser l’APK.');
+        return;
+    }
+    const fileNameEl = document.getElementById('current-filename');
+    if (fileNameEl) fileNameEl.textContent = `${file.name} (analyse APK...)`;
+    try {
+        const zip = await JSZip.loadAsync(file);
+        const allFiles = Object.keys(zip.files);
+
+        // Détection automatique d'une icône haute résolution dans l'APK
+        const iconEntryName = allFiles.find(p => /res\/mipmap-xxxhdpi.*ic_launcher.*\.(png|webp)$/i.test(p))
+            || allFiles.find(p => /res\/mipmap.*ic_launcher.*\.(png|webp)$/i.test(p));
+        if (iconEntryName) {
+            const iconBase64 = await zip.files[iconEntryName].async('base64');
+            const iconMime = iconEntryName.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/png';
+            const p = projects.find(x => x.id === activeProjectId);
+            if (p) {
+                p.iconDataUrl = `data:${iconMime};base64,${iconBase64}`;
+                const img = document.getElementById('icon-preview-img');
+                const fb = document.getElementById('icon-preview-fallback');
+                if (img) { img.src = p.iconDataUrl; img.classList.remove('hidden'); }
+                if (fb) fb.classList.add('hidden');
+            }
+        }
+
+        // Scénario 1 : APK Hybride (Web / Capacitor / Cordova / AppForge)
+        const webEntryName = allFiles.find(p => /^assets\/(public|www)\/index\.html$/i.test(p))
+            || allFiles.find(p => /(^|\/)(public|www)\/index\.html$/i.test(p));
+
+        if (webEntryName) {
+            const extractedHtml = await zip.files[webEntryName].async('text');
+            const baseName = file.name.replace(/\.apk$/i, '');
+            document.getElementById('cfg-app-name').value = baseName;
+            document.getElementById('active-project-label').textContent = baseName;
+            document.getElementById('html-code-editor').value = extractedHtml;
+            if (fileNameEl) fileNameEl.textContent = `${file.name} (APK hybride extrait → prêt pour .EXE)`;
+            const exeRadio = document.querySelector('input[name="build-format"][value="exe"]');
+            if (exeRadio) { exeRadio.checked = true; onBuildFormatChange(); }
+            scheduleAutoSave(); syncEditorToPreview(true);
+            showToast('APK hybride détecté ! Code web extrait, prêt à compiler en .EXE Windows.');
+            return;
+        }
+
+        // Scénario 2 : APK Android Natif (Kotlin / Java) -> Génération d'un lanceur Windows (.EXE)
+        const baseName = file.name.replace(/\.apk$/i, '');
+        const launcherHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>${escapeHtml(baseName)} — Lanceur Windows</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6 text-center">
+  <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+    <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">APK Android Natif détecté</span>
+    <h1 class="text-2xl font-extrabold text-[#3DDC84]">${escapeHtml(baseName)}</h1>
+    <p class="text-xs text-slate-300 leading-relaxed">
+      Cet APK contient du code Android natif (Kotlin/Java) non exécutable nativement par un navigateur web.
+      Ce lanceur Windows vous permet d'exécuter l'application sur PC via <strong>WSA</strong> (Windows Subsystem for Android) ou un émulateur (<strong>BlueStacks / LDPlayer / MuMu</strong>).
+    </p>
+    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-left text-[11px] font-mono text-emerald-300 space-y-1">
+      <div>adb install -r "${escapeHtml(file.name)}"</div>
+      <div class="text-slate-400">Fichiers détectés dans l'archive : ${allFiles.length}</div>
+    </div>
+    <p class="text-[11px] text-slate-400">Compilé avec AppForge Studio v6.0</p>
+  </div>
+</body>
+</html>`;
+        document.getElementById('cfg-app-name').value = `${baseName} (Launcher)`;
+        document.getElementById('active-project-label').textContent = `${baseName} (Launcher)`;
+        document.getElementById('html-code-editor').value = launcherHtml;
+        if (fileNameEl) fileNameEl.textContent = `${file.name} (APK natif → Lanceur Windows prêt)`;
+        const exeRadio = document.querySelector('input[name="build-format"][value="exe"]');
+        if (exeRadio) { exeRadio.checked = true; onBuildFormatChange(); }
+        scheduleAutoSave(); syncEditorToPreview(true);
+        showToast('APK natif détecté : lanceur Windows WSA/Émulateur généré !');
+    } catch (err) {
+        if (fileNameEl) fileNameEl.textContent = file.name;
+        showToast('Impossible de lire cet APK : ' + (err?.message || err));
+    }
+}    
         }
 
         function guessMimeType(filename) {
@@ -8160,10 +8292,13 @@ jobs:
       - name: Build Web Bundle if Node/React Project
         run: |
           if [ -d "app_src" ] && [ -f "app_src/package.json" ]; then
-            cd app_src && npm install --no-audit --no-fund && npm run build
-            cd ..
-            rm -rf www && mkdir -p www
-            if [ -d "app_src/dist" ]; then cp -r app_src/dist/* www/; elif [ -d "app_src/build" ]; then cp -r app_src/build/* www/; fi
+            cd app_src
+            npm install
+            if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
+              npm run build
+            else
+              echo "Aucun script 'build' dans package.json — étape ignorée."
+            fi
           fi
       - name: Setup Capacitor & Compile Android
         run: |
@@ -9302,8 +9437,35 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
         } else {
             initStudioApp();
         }
+        // Exporter l'intégralité de l'appli (projets + préférences + personnalisations)
+function exportAllAppDataJson() {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        dump[key] = localStorage.getItem(key);
+    }
+    const blob = new Blob([JSON.stringify({ version: '6.0', exportedAt: new Date().toISOString(), localStorage: dump }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `appforge-backup-complet-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast('Sauvegarde intégrale téléchargée !');
+}
+
+// Restaurer l'intégralité depuis le fichier .json
+function importAllAppDataJson(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    file.text().then(txt => {
+        const parsed = JSON.parse(txt);
+        const data = parsed.localStorage || parsed;
+        Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+        showToast('Sauvegarde restaurée ! Rechargement...');
+        setTimeout(() => location.reload(), 900);
+    }).catch(() => showToast('Fichier de sauvegarde invalide.'));
+}
     </script>
-<style>body{padding-bottom:74px!important;}#df-native-bottom-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:rgba(10,16,32,0.96);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:space-around;z-index:99999;padding-bottom:env(safe-area-inset-bottom,0px);}#df-native-bottom-nav button{flex:1;height:100%;border:0;background:transparent;color:#94a3b8;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;}#df-native-bottom-nav button.active{color:#050914;}</style><nav id="df-native-bottom-nav"><button type="button" class="active" onclick="(function(btn){document.querySelectorAll('#df-native-bottom-nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');var tg='#top';if(tg==='action:share'&&(window.AppForge||window.DroidForge)){(window.AppForge||window.DroidForge).share(document.title);}else if(tg==='#top'){window.scrollTo({top:0,behavior:'smooth'});}else if(tg.startsWith('#')){var el=document.querySelector(tg);if(el)el.scrollIntoView({behavior:'smooth'});}else if(tg){window.location.href=tg;}})(this)"><span style="width:6px;height:6px;border-radius:99px;background:currentColor;"></span><span>Accueil</span></button><button type="button" class="" onclick="(function(btn){document.querySelectorAll('#df-native-bottom-nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');var tg='#explorer';if(tg==='action:share'&&(window.AppForge||window.DroidForge)){(window.AppForge||window.DroidForge).share(document.title);}else if(tg==='#top'){window.scrollTo({top:0,behavior:'smooth'});}else if(tg.startsWith('#')){var el=document.querySelector(tg);if(el)el.scrollIntoView({behavior:'smooth'});}else if(tg){window.location.href=tg;}})(this)"><span style="width:6px;height:6px;border-radius:99px;background:currentColor;"></span><span>Explorer</span></button><button type="button" class="" onclick="(function(btn){document.querySelectorAll('#df-native-bottom-nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');var tg='action:share';if(tg==='action:share'&&(window.AppForge||window.DroidForge)){(window.AppForge||window.DroidForge).share(document.title);}else if(tg==='#top'){window.scrollTo({top:0,behavior:'smooth'});}else if(tg.startsWith('#')){var el=document.querySelector(tg);if(el)el.scrollIntoView({behavior:'smooth'});}else if(tg){window.location.href=tg;}})(this)"><span style="width:6px;height:6px;border-radius:99px;background:currentColor;"></span><span>Partager</span></button></nav><script>
+<script>
             (function(){
                 const __neonCfg = { endpoint: "https://ep-aged-truth-ambi5qfg.c-5.us-east-1.aws.neon.tech/sql", conn: "postgresql://neondb_owner:npg_oAwF3Rhum4Vf@ep-aged-truth-ambi5qfg.c-5.us-east-1.aws.neon.tech/neondb?sslmode=require" };
                 function safeIdent(name) {
