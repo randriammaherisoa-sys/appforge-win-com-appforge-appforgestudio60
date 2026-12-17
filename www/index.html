@@ -8545,14 +8545,19 @@ jobs:
         shell: bash
         run: |
           if [ -d "app_src" ] && [ -f "app_src/package.json" ]; then
-            (
-              cd app_src
-              for i in 1 2 3; do npm install --no-audit --no-fund && break || sleep 5; done
-              npm run build -- --base=./ || npm run build
-            )
-            rm -rf www && mkdir -p www
-            if [ -d "app_src/dist" ]; then cp -r app_src/dist/* www/; elif [ -d "app_src/build" ]; then cp -r app_src/build/* www/; fi
-            if [ -f "www/index.html" ]; then sed -i 's|src="/|src="./|g; s|href="/|href="./|g' www/index.html || true; fi
+            HAS_BUILD=$(node -e "const p=require('./app_src/package.json'); console.log(p.scripts && p.scripts.build ? '1' : '0')")
+            if [ "$HAS_BUILD" = "1" ]; then
+              (
+                cd app_src
+                for i in 1 2 3; do npm install --no-audit --no-fund && break || sleep 5; done
+                npm run build -- --base=./ || npm run build
+              )
+              rm -rf www && mkdir -p www
+              if [ -d "app_src/dist" ]; then cp -r app_src/dist/* www/; elif [ -d "app_src/build" ]; then cp -r app_src/build/* www/; fi
+              if [ -f "www/index.html" ]; then sed -i 's|src="/|src="./|g; s|href="/|href="./|g' www/index.html || true; fi
+            else
+              echo "Aucun script build dans package.json -> conservation du dossier www/"
+            fi
           fi
       - name: Install Electron & Package Windows Setup.exe
         shell: bash
@@ -9088,13 +9093,13 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
             return merged;
         }
 
-        async function handleDirectApkButtonClick(event) {
+       async function handleDirectApkButtonClick(event) {
             if (event) event.preventDefault();
             if (!lastCompiledArtifactInfo) {
                 showToast('Aucun artefact compilé disponible pour le moment.');
                 return;
             }
-            const { owner, repo, targetFileName, releaseTag, directUrl, runUrl, token, appName, ext, isFailedRun } = lastCompiledArtifactInfo;
+            const { owner, repo, targetFileName, releaseTag, directUrl, runUrl, token, appName, ext, isFailedRun, isPublicRepo } = lastCompiledArtifactInfo;
             const targetUrl = directUrl || runUrl;
 
             if (isFailedRun) {
@@ -9119,7 +9124,7 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
                 };
 
                 let releaseData = null;
-                for (let attempt = 0; attempt < 4 && !releaseData; attempt++) {
+                for (let attempt = 0; attempt < 5 && !releaseData; attempt++) {
                     if (attempt > 0) await new Promise(r => setTimeout(r, 1500));
                     const relRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/tags/${releaseTag || 'latest-build'}?_=${Date.now()}`, { headers: authHeaders, cache: 'no-store' });
                     if (relRes.ok) {
@@ -9128,6 +9133,23 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
                 }
 
                 if (releaseData && Array.isArray(releaseData.assets) && releaseData.assets.length > 0) {
+                    // --- CORRECTIF : Téléchargement direct browser_download_url pour dépôts publics (zéro CORS / zéro blocage S3) ---
+                    const directAsset = releaseData.assets.find(a => a.name === targetFileName || a.name.endsWith('.' + ext));
+                    if (isPublicRepo && directAsset && directAsset.browser_download_url) {
+                        const a = document.createElement('a');
+                        a.href = directAsset.browser_download_url;
+                        a.download = cleanFileName;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        if (infoEl) infoEl.textContent = `Téléchargement direct lancé : ${cleanFileName}`;
+                        showToast(`Téléchargement de ${cleanFileName} lancé !`);
+                        return;
+                    }
+                    // --- FIN CORRECTIF ---
+
                     const manifestAsset = releaseData.assets.find(a => a.name === 'release-manifest.json');
                     let partAssets = [];
 
@@ -9137,9 +9159,8 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
                         partAssets = (manifest.parts || [])
                             .map(pName => releaseData.assets.find(a => a.name === pName))
                             .filter(Boolean);
-                    } else {
-                        const single = releaseData.assets.find(a => a.name === targetFileName || a.name.endsWith('.' + ext));
-                        if (single) partAssets = [single];
+                    } else if (directAsset) {
+                        partAssets = [directAsset];
                     }
 
                     if (partAssets.length > 0) {
@@ -9187,7 +9208,6 @@ ${buildBigDataReleasePackagingStep(`raw_godot/${cleanFileName}`, 'release_out', 
                 if (btnLbl) btnLbl.textContent = `Relancer .${ext.toUpperCase()}`;
             }
         }
-
         function openExternalUrlSafely(url) {
             if (!url) return;
             const popup = window.open(url, '_blank', 'noopener,noreferrer');
